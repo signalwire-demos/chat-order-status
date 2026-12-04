@@ -14,6 +14,7 @@ Run:
     python app.py
 """
 
+import json
 import logging
 
 from dotenv import load_dotenv
@@ -100,6 +101,19 @@ def build(orders=None, store=None, calls=None):
         return landing.render(
             orders=orders, base_url=config.PUBLIC_URL, key=config.CHAT_PUBLIC_KEY
         )
+
+    # The chat page falls back to "demo-key" when the URL carries no ?key=.
+    # Serve it with the configured key in that fallback instead, so /demo/
+    # (where the landing page and the recipe link) works whatever the key is.
+    # Registered before the StaticFiles mount, which would otherwise answer.
+    demo_page = (config.ROOT / "web" / "index.html").read_text()
+    js_key = json.dumps(config.CHAT_PUBLIC_KEY).replace("</", "<\\/")
+    demo_page = demo_page.replace('|| "demo-key"', f"|| {js_key}", 1)
+
+    @fastapi_app.get("/demo/", response_class=HTMLResponse, include_in_schema=False)
+    @fastapi_app.get("/demo/index.html", response_class=HTMLResponse, include_in_schema=False)
+    async def _demo():
+        return demo_page
 
     @fastapi_app.get("/health", include_in_schema=False)
     async def _health():
