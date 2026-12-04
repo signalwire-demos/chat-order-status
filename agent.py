@@ -35,6 +35,8 @@ class OrderStatusAgent(AgentBase):
             "If asked about anything else, say that you only handle order status.",
         ])
         self.set_post_prompt("Summarize what the customer asked and what was resolved.")
+        if config.AI_MODEL:
+            self.set_params({"ai_model": config.AI_MODEL})
 
         self.define_tool(
             name="lookup_order",

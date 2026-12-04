@@ -24,6 +24,9 @@ PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8080").rstrip("/")
 # setdefault, so an explicitly exported value still wins.
 os.environ.setdefault("SWML_PROXY_URL_BASE", PUBLIC_URL)
 CHAT_PUBLIC_KEY = os.environ.get("CHAT_PUBLIC_KEY", "demo-key")
+# The model the agent runs on, as the ai verb's params.ai_model. Unset uses
+# the platform default.
+AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 CHAT_HANDLE_SECRET = os.environ.get("CHAT_HANDLE_SECRET") or None
 ORDERS_FILE = Path(os.environ.get("ORDERS_FILE", ROOT / "orders.json"))
 
