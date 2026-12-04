@@ -174,3 +174,10 @@ def test_demo_page_is_on_brand():
     assert_typography(body)
     assert_themes(body)
     assert_headings_are_neutral(body)
+
+
+def test_demo_page_carries_the_configured_key(client):
+    """/demo/ with no ?key= must present the configured key, not "demo-key"."""
+    body = client.get("/demo/").text
+    assert '|| "test-key"' in body
+    assert '"demo-key"' not in body

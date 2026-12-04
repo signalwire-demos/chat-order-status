@@ -72,3 +72,17 @@ def test_duplicates_collapse():
 
 def test_empty_public_url_yields_nothing():
     assert config.allowed_origins("", "") == ()
+
+
+def test_ai_model_reaches_the_ai_verb(monkeypatch):
+    import json
+
+    import config
+    from agent import OrderStatusAgent
+    from order_status import OrderBook
+
+    monkeypatch.setattr(config, "AI_MODEL", "gpt-6-luna")
+    agent = OrderStatusAgent(orders=OrderBook({}))
+    doc = json.loads(agent._render_swml())
+    ai = next(v["ai"] for v in doc["sections"]["main"] if "ai" in v)
+    assert ai["params"]["ai_model"] == "gpt-6-luna"
