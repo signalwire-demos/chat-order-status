@@ -21,6 +21,10 @@ class OrderStatusAgent(AgentBase):
 
     def __init__(self, orders=None, store=None, **kwargs):
         super().__init__(name="order-status", route="/swml", **kwargs)
+
+        # Pinned so every demo in the fleet answers on the same model.
+        # Unset would mean the platform chooses, which can differ per call.
+        self.set_params({"ai_model": "gpt-6-luna"})
         self.orders = orders if orders is not None else OrderBook(config.ORDERS_FILE)
         self.store = store if store is not None else ConversationStore()
 
