@@ -4,6 +4,7 @@
 import logging
 
 from signalwire.core.agent_base import AgentBase
+from signalwire.core.semantic_gate import SemanticGate
 
 import config
 from order_status import ConversationStore, OrderBook, call_id_from
@@ -51,6 +52,20 @@ class OrderStatusAgent(AgentBase):
             },
             handler=self._lookup,
             secure=False,
+            # A lookup reads out a delivery address, so it should only run on
+            # a number the customer gave. A decision model checks, before the
+            # platform runs it, that the number came from the customer.
+            gates=[SemanticGate(
+                "In `conversation`, has the customer given the order number in "
+                "`order_number` in `proposed_function`, either by saying or "
+                "typing it, or by agreeing when the agent had just read that "
+                "number back to them?",
+                threshold=0.8,
+                on_fail="lookup_order was not run: the customer hasn't given that order number. Ask for it.",
+                true_means="The customer gave this order number, or agreed to it being read back.",
+                false_means="The customer hasn't given an order number, or gave a different one.",
+                id="customer_gave_order_number",
+            )],
         )
 
     def on_swml_request(self, request_data=None, callback_path=None, request=None):
