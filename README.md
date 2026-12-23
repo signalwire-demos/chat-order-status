@@ -12,7 +12,7 @@ questions about order status and declines everything else, on purpose.
 
 ## Install
 
-Requires Python 3.11 or newer, and `signalwire-sdk` **3.4.1 or newer**.
+Requires Python 3.11 or newer, and `signalwire-sdk` **3.18.4 or newer**.
 
 ```bash
 git clone https://github.com/signalwire-demos/chat-order-status.git
